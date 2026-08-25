@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  QuickShare — Hardened Runtime entitlements (ana .app paketi).
+
+  ÖNEMLİ: Bu uygulama App Sandbox KULLANMAZ (com.apple.security.app-sandbox
+  bilinçli olarak YOK). Sebep: `__apps__` özelliği (electron/apps.ts) alıcı
+  tarafta /Applications, ~/Library/Application Support, ~/Library/Preferences
+  ve ~/Library/Containers altına yazar. Sandbox açılırsa bu yollar container
+  içine yönlendirilir ve özellik tamamen bozulur. Bu nedenle dağıtım kanalı
+  Developer ID + notarization'dır; Mac App Store DEĞİLDİR.
+
+  Sandbox kapalı olduğu için ağ ve dosya erişimi zaten entitlement gerektirmez;
+  aşağıdaki network/files anahtarları niyeti belgelemek ve ileride sandbox'lı
+  bir varyant üretilirse doğru temeli bırakmak için tutulur (zararsız, no-op).
+
+  Kullanıcı verisine erişim (Masaüstü/Belgeler/İndirilenler, tam disk) TCC ile
+  yönetilir; entitlement değil Info.plist içindeki NS*UsageDescription
+  metinleri ve kullanıcının onayı belirler (bkz. package.json > build.mac.extendInfo).
+-->
+<plist version="1.0">
+<dict>
+  <!-- V8 JIT: Electron olmazsa olmaz. Bu üçü olmadan paketlenmiş uygulama
+       Hardened Runtime altında açılışta çöker. -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- Electron Framework ve helper'lar imzalı ama uygulamanın Team ID'sinden
+       farklı olabilen kütüphaneleri yükler (v8, node native modülleri). -->
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+
+  <!-- Yerel ağ: TCP kontrol sunucusu (47100/47101), veri kanalları
+       (47110-47113) ve mDNS keşfi hem dinler hem bağlanır. -->
+  <key>com.apple.security.network.server</key>
+  <true/>
+  <key>com.apple.security.network.client</key>
+  <true/>
+
+  <!-- Kullanıcının NSOpenPanel ile seçtiği dosya/klasörler: gönderirken okuma,
+       alırken hedef dizine yazma. -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+</dict>
+</plist>

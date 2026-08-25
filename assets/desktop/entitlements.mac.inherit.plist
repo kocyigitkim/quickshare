@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  QuickShare — Electron helper (Renderer/GPU/Plugin) süreçleri için entitlements.
+
+  Sandbox kapalı olduğundan `com.apple.security.inherit` KULLANILMAZ (o anahtar
+  yalnızca sandbox'lı bir üst süreçten devralma için anlamlıdır ve sandbox
+  olmadan imzayı geçersiz kılabilir). Helper'lara yalnızca V8'in çalışması için
+  gereken Hardened Runtime istisnaları verilir; ağ/dosya anahtarları helper'larda
+  gereksizdir çünkü tüm soket ve dosya işlemleri ana süreçte yapılır.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+</dict>
+</plist>

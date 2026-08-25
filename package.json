@@ -1,0 +1,211 @@
+{
+  "name": "quickshare",
+  "version": "1.0.0",
+  "description": "Cross-platform LAN file & folder transfer app",
+  "author": {
+    "name": "Muhammed Koçyiğit",
+    "email": "muhammetkocyigit0@gmail.com"
+  },
+  "license": "UNLICENSED",
+  "//homepage": "PLACEHOLDER — .deb paketi homepage alanını ZORUNLU tutar (electron-builder FpmTarget). Yayına çıkmadan önce gerçek proje URL'si ile değiştir; bkz. docs/RELEASE.md.",
+  "homepage": "https://example.com/quickshare",
+  "main": "dist-electron/electron/main.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && npm run build:electron",
+    "electron:dev": "npm run build:electron && concurrently -k \"vite\" \"wait-on tcp:5173 && electron .\"",
+    "build:electron": "tsc -p electron/tsconfig.json && npm run build:preload",
+    "build:preload": "esbuild electron/preload.ts --bundle --platform=node --format=cjs --outfile=dist-electron/electron/preload.cjs --external:electron",
+    "preview": "vite preview",
+    "dist": "npm run build && electron-builder",
+    "typecheck": "tsc -b --noEmit && tsc -p electron/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vitest run tests/e2e",
+    "test:e2e:matrix": "vitest run tests/e2e/matrix.test.ts",
+    "test:e2e:large": "vitest run tests/e2e/large-files.test.ts",
+    "test:e2e:huge": "QS_HUGE=1 vitest run tests/e2e/large-files.test.ts",
+    "test:e2e:failures": "vitest run tests/e2e/failures.test.ts",
+    "test:build": "node tests/harness/build.mjs",
+    "typecheck:mobile": "tsc -p mobile/tsconfig.json --noEmit",
+    "test:e2e:stress": "vitest run tests/e2e/connection-stress.test.ts",
+    "test:e2e:resume": "vitest run tests/e2e/resume.test.ts",
+    "test:e2e:mega": "QS_MEGA=1 vitest run tests/e2e/large-files.test.ts",
+    "assets": "python3 tools/generate-assets.py",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^8.2.2",
+    "electron": "^43.1.1",
+    "electron-builder": "^24.13.3",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.1",
+    "vitest": "^1.6.0",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.muhammet.quickshare",
+    "productName": "QuickShare",
+    "copyright": "Copyright © 2026 Muhammed Koçyiğit",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "afterSign": "assets/desktop/notarize.cjs",
+    "publish": null,
+    "directories": {
+      "output": "release",
+      "buildResources": "assets/desktop"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "assets/tray/**/*",
+      "assets/desktop/icon.png"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "assets/desktop/icon.icns",
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "assets/desktop/entitlements.mac.plist",
+      "entitlementsInherit": "assets/desktop/entitlements.mac.inherit.plist",
+      "notarize": false,
+      "minimumSystemVersion": "11.0",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "QuickShare, aynı Wi-Fi ağındaki cihazları bulmak ve dosya aktarmak için yerel ağa erişir.",
+        "NSBonjourServices": [
+          "_quickshare._tcp"
+        ],
+        "NSDesktopFolderUsageDescription": "Masaüstündeki dosyaları gönderebilmek veya oraya dosya alabilmek için erişim gerekir.",
+        "NSDocumentsFolderUsageDescription": "Belgeler klasöründeki dosyaları gönderebilmek veya oraya dosya alabilmek için erişim gerekir.",
+        "NSDownloadsFolderUsageDescription": "İndirilenler klasörü varsayılan alım hedefidir; oraya yazabilmek için erişim gerekir.",
+        "NSRemovableVolumesUsageDescription": "Harici disk veya USB bellek seçtiğinizde oraya dosya yazabilmek için erişim gerekir.",
+        "LSApplicationCategoryType": "public.app-category.utilities"
+      }
+    },
+    "dmg": {
+      "background": "assets/desktop/dmg-background.png",
+      "icon": "assets/desktop/icon.icns",
+      "iconSize": 104,
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 150,
+          "y": 235,
+          "type": "file"
+        },
+        {
+          "x": 390,
+          "y": 235,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/desktop/icon.ico",
+      "artifactName": "${productName}-${version}-win-${arch}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/desktop/icon.ico",
+      "uninstallerIcon": "assets/desktop/icon.ico",
+      "installerHeaderIcon": "assets/desktop/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "QuickShare",
+      "menuCategory": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "uninstallDisplayName": "QuickShare ${version}",
+      "displayLanguageSelector": false,
+      "installerLanguages": [
+        "tr_TR",
+        "en_US"
+      ],
+      "artifactName": "${productName}-${version}-win-${arch}-setup.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/desktop/icon.png",
+      "category": "Utility;Network;FileTransfer",
+      "synopsis": "Aynı ağdaki cihazlar arasında hızlı dosya aktarımı",
+      "description": "Aynı yerel ağdaki cihazlar arasında dosya ve klasörleri buluta uğramadan doğrudan aktarır.",
+      "maintainer": "Muhammed Koçyiğit <muhammetkocyigit0@gmail.com>",
+      "desktop": {
+        "Name": "QuickShare",
+        "GenericName": "Dosya Aktarımı",
+        "Keywords": "file;transfer;share;lan;network;quickshare;",
+        "Terminal": "false",
+        "Type": "Application",
+        "StartupNotify": "true",
+        "StartupWMClass": "QuickShare"
+      },
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}"
+    },
+    "deb": {
+      "priority": "optional",
+      "compression": "xz",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
+  }
+}
