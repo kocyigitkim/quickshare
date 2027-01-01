@@ -113,7 +113,10 @@ export async function snapshotTree(root: string, options: { hashFiles?: boolean 
     for (const name of readdirSync(dir).sort()) {
       const abs = join(dir, name)
       const rel = relative(root, abs).split('\\').join('/')
-      const st = lstatSync(abs)
+      // A concurrent transfer can rename its partial file after readdir.
+      const st = lstatSync(abs, { throwIfNoEntry: false })
+      if (!st && name.endsWith('.qspart')) continue
+      if (!st) throw new Error('Missing file during snapshot: ' + abs)
       if (st.isSymbolicLink()) {
         out.set(rel, { kind: 'symlink', size: 0, linkTarget: readlinkSync(abs) })
       } else if (st.isDirectory()) {

@@ -103,7 +103,9 @@ describe('bağlantı kopmaları', () => {
     expect(noticedAt, `kopma çok geç fark edildi (kesintide ${sentAtKill}, farkedişte ${noticedAt} bayt)`).toBeLessThan(sentAtKill * 2 + 64 * 1024 * 1024)
 
     // O denemenin özeti temiz bir başarı olamaz.
-    const firstAttempt = lab.a.logsFor('send.done')[0]
+    const sender = lab.a
+    await sender.waitFor(() => sender.logsFor('send.done').length > 0, 30_000, 'send.done')
+    const firstAttempt = sender.logsFor('send.done')[0]
     expect((firstAttempt.data?.errors as string[]) ?? [], 'kopan deneme hatasız görünüyor').not.toEqual([])
   })
 })
